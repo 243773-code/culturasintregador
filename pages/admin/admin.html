@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Culturas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/pages/admin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2 style="color: #333;">CULTURAS</h2>
+            </div>
+            <nav class="nav" id="nav"></nav>
+        </aside>
+
+
+        <div class="main-content">
+            <header class="header">
+                <div class="header-content">
+                    <div class="search-container">
+                        <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input type="text" class="search-input" id="search" placeholder="Buscar...">
+                    </div>
+                    <div class="header-icons">
+                        <button class="icon-btn">
+                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                        </button>
+                        <button class="icon-btn">
+                            <div class="user-avatar">U</div>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+
+            <main class="content">
+                <!-- Dashboard View -->
+                <div id="dashboardView">
+                    <h1 class="greeting">¡Hola Administrador!</h1>
+
+
+                    <div class="grid grid-4" id="stats"></div>
+
+
+                    <h2 class="section-title">Estadísticas de Ventas del Mes</h2>
+                    <div class="grid grid-2">
+                        <div class="card">
+                            <h3 class="chart-title">Ventas Diarias del Mes</h3>
+                            <div class="chart-container"><canvas id="line"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 class="chart-title">Productos Más Vendidos</h3>
+                            <div class="chart-container"><canvas id="bar"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 class="chart-title">Ventas por Categoría</h3>
+                            <div class="chart-container"><canvas id="pie"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 class="chart-title">Resumen del Mes</h3>
+                            <div class="summary">
+                                <div class="summary-item">
+                                    <span class="summary-label">Total de ventas:</span>
+                                    <span class="summary-value">190</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Promedio diario:</span>
+                                    <span class="summary-value">6.3</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Ingresos totales:</span>
+                                    <span class="summary-value">$45,600</span>
+                                </div>
+                                <div class="summary-item growth">
+                                    <span class="summary-label">Crecimiento vs mes anterior:</span>
+                                    <span class="summary-value">+15%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="card search-results" id="results">
+                        <h3>Resultados de búsqueda: "<span id="query"></span>"</h3>
+                        <p style="color:#6B7280">Mostrando resultados para tu búsqueda...</p>
+                    </div>
+                </div>
+
+
+                <!-- Users View -->
+                <div id="usersView" style="display:none;">
+                    <h1 class="users-title">USUARIOS</h1>
+                   
+                    <div class="users-controls">
+                        <div class="users-search">
+                            <svg class="search-icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text" class="users-search-input" id="usersSearch" placeholder="Buscar Usuario">
+                        </div>
+                        <button class="filter-btn" id="filterBtn">
+                            Filtrar
+                            <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                            </svg>
+                        </button>
+                    </div>
+
+
+                    <!-- Filter Menu -->
+                    <div class="filter-menu" id="filterMenu" style="display:none;">
+                        <h3 class="filter-title">Filtros</h3>
+                        <div class="filter-section">
+                            <label class="filter-label">Estado</label>
+                            <div class="filter-options">
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" value="all" checked id="filterAll">
+                                    <span>Todos</span>
+                                </label>
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" value="active" id="filterActive">
+                                    <span>Activos</span>
+                                </label>
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" value="inactive" id="filterInactive">
+                                    <span>Inactivos</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="filter-section">
+                            <label class="filter-label">Fecha de registro</label>
+                            <div class="filter-options">
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" value="recent" id="filterRecent">
+                                    <span>Últimos 7 días</span>
+                                </label>
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" value="month" id="filterMonth">
+                                    <span>Este mes</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="filter-apply-btn" id="applyFilterBtn">Aplicar</button>
+                            <button class="filter-clear-btn" id="clearFilterBtn">Limpiar</button>
+                        </div>
+                    </div>
+
+
+                    <div class="users-table-container">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Email</th>
+                                    <th>Teléfono</th>
+                                    <th>Fecha de registro</th>
+                                    <th>Última compra</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+
+
+                    <!-- Search Results Info -->
+                    <div class="search-info" id="searchInfo" style="display:none;">
+                        <p>Mostrando <span id="resultsCount">0</span> resultados</p>
+                    </div>
+                </div>
+
+
+                <!-- Orders View -->
+                <div id="ordersView" style="display:none;">
+                    <h1 class="orders-title">Pedidos</h1>
+                   
+                    <div class="orders-list-container">
+                        <div class="orders-table-header">
+                            <div class="orders-header-item">Id</div>
+                            <div class="orders-header-item">Id pedido</div>
+                            <div class="orders-header-item">Fecha</div>
+                            <div class="orders-header-item">Monto</div>
+                            <div class="orders-header-item">Nombre</div>
+                            <div class="orders-header-item">Estado</div>
+                            <div class="orders-header-item"></div>
+                        </div>
+                        <div id="ordersListContainer"></div>
+                    </div>
+                </div>
+
+
+                <!-- Order Details View -->
+                <div id="orderDetailsView" style="display:none;">
+                    <h1 class="order-details-title">Detalles Envío</h1>
+                    <p class="order-details-subtitle" id="orderDetailsSubtitle">[Pedido No. 45548] - [Juan Perez]</p>
+
+
+                    <div class="order-status-row">
+                        <div class="order-status-item">
+                            <label>Estado del Pedido:</label>
+                            <div class="order-status-badge" id="orderStatusBadge">Procesando</div>
+                        </div>
+                        <div class="order-status-item">
+                            <label>Fecha del Pedido:</label>
+                            <div class="order-date-badge" id="orderDateBadge">28/05/2025</div>
+                        </div>
+                        <div class="order-status-item">
+                            <label>Fecha Estimada de Entrega:</label>
+                            <div class="order-date-badge" id="orderDeliveryBadge">28/05/2025</div>
+                        </div>
+                    </div>
+
+
+                    <div class="order-info-grid">
+                        <div class="order-info-column">
+                            <div class="order-info-field">
+                                <label>Cliente:</label>
+                                <div class="order-info-value" id="orderClient">Cezar Ivan</div>
+                            </div>
+                            <div class="order-info-field">
+                                <label>Correo electrónico:</label>
+                                <div class="order-info-value" id="orderEmail">cliente@email.com</div>
+                            </div>
+                            <div class="order-info-field">
+                                <label>Colonia:</label>
+                                <div class="order-info-value" id="orderColony">Centro</div>
+                            </div>
+                            <div class="order-info-field">
+                                <label>Ciudad:</label>
+                                <div class="order-info-value" id="orderCity">Tuxtla Gutiérrez</div>
+                            </div>
+                            <div class="order-info-field">
+                                <label>Descripción del domicilio:</label>
+                                <div class="order-info-value" id="orderDescription">Casa de 2 pisos</div>
+                            </div>
+                        </div>
+
+
+                        <div class="order-info-column">
+                            <div class="order-info-field">
+                                <label>Teléfono:</label>
+                                <div class="order-info-value" id="orderPhone">9611234567</div>
+                            </div>
+                            <div class="order-info-field">
+                                <label>Calle:</label>
+                                <div class="order-info-value" id="orderStreet">Av. Central</div>
+                            </div>
+                            <div class="order-info-field">
+                                <label>Codigo Postal:</label>
+                                <div class="order-info-value" id="orderPostal">29000</div>
+                            </div>
+                            <div class="order-info-field">
+                                <label>Estado:</label>
+                                <div class="order-info-value" id="orderState">Chiapas</div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <h2 class="order-summary-title">Resumen Pedido</h2>
+
+
+                    <div class="order-summary-table-container">
+                        <table class="order-summary-table">
+                            <thead>
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Unidad</th>
+                                    <th>Precio</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderSummaryBody">
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                    <div class="order-totals">
+                        <div class="order-total-row">
+                            <span>Subtotal:</span>
+                            <span id="orderSubtotal">$600.00</span>
+                        </div>
+                        <div class="order-total-row">
+                            <span>Costo de Envío:</span>
+                            <span id="orderShipping">$50.00</span>
+                        </div>
+                        <div class="order-total-row">
+                            <span>Descuento:</span>
+                            <span id="orderDiscount">$0.00</span>
+                        </div>
+                        <div class="order-total-row total">
+                            <span>Total:</span>
+                            <span id="orderTotal">$650.00</span>
+                        </div>
+                    </div>
+
+
+                    <div class="order-footer-info">
+                        <div class="order-footer-field">
+                            <label>Paqueteria:</label>
+                            <div class="order-footer-value" id="orderShipper">Estafeta</div>
+                        </div>
+                        <div class="order-footer-field">
+                            <label>Numero de guia:</label>
+                            <div class="order-footer-value" id="orderTrackingNumber">EST123456</div>
+                        </div>
+                    </div>
+
+
+                    <button class="back-btn" id="backToOrders">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        Volver
+                    </button>
+                </div>
+
+
+                <!-- User Details View -->
+                <div id="userDetailsView" style="display:none;">
+                    <button class="back-btn" id="backToUsers">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        Volver
+                    </button>
+
+
+                    <h1 class="details-title">Datos del usuario</h1>
+
+
+                    <div class="user-info-grid">
+                        <div class="info-field">
+                            <label class="info-label">Nombre:</label>
+                            <div class="info-value" id="userName1">Usuario</div>
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">Email:</label>
+                            <div class="info-value" id="userName2">usuario@email.com</div>
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">Direccion:</label>
+                            <div class="info-value" id="userAddress">Av. Central 123</div>
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">Estado:</label>
+                            <div class="info-value" id="userState">Chiapas</div>
+                        </div>
+                    </div>
+
+
+                    <h2 class="section-title-details">Historial pedidos</h2>
+
+
+                    <div class="orders-grid" id="ordersGrid"></div>
+                </div>
+
+
+                <!-- Inventory View -->
+                <div id="inventoryView" style="display:none;">
+                    <h1 class="inventory-title">Productos</h1>
+                   
+                    <div class="inventory-controls">
+                        <button class="new-product-btn" id="newProductBtn">
+                            Añadir nuevo producto +
+                        </button>
+                    </div>
+
+
+                    <div class="products-table-container">
+                        <table class="products-table">
+                            <thead>
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Nombre</th>
+                                    <th>Piezas/Ex</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+                <!-- Employees View -->
+                <div id="employeesView" style="display:none;">
+                    <h1 class="employees-title">Empleados</h1>
+                   
+                    <div class="employees-controls">
+                        <div class="employees-search">
+                            <input type="text" class="employees-search-input" id="employeesSearch" placeholder="Buscar empleado por nombre">
+                        </div>
+                        <button class="new-employee-btn" id="newEmployeeBtn">
+                            Nuevo +
+                        </button>
+                    </div>
+
+
+                    <div class="employees-table-container">
+                        <table class="employees-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Rol</th>
+                                    <th>Email</th>
+                                    <th>Fecha Asociación</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+                <!-- Employee Details View -->
+                <div id="employeeDetailsView" style="display:none;">
+                    <h1 class="employee-details-title">Detalles del empleado</h1>
+
+
+                    <div class="employee-details-container">
+                        <div class="employee-profile-card">
+                            <div class="employee-avatar-container">
+                                <img src="" alt="Employee" class="employee-avatar" id="employeeAvatar">
+                            </div>
+                            <div class="employee-profile-info">
+                                <h2 class="employee-name" id="employeeName">Empleado</h2>
+                                <p class="employee-contact" id="employeeContact">Admin - email@email.com - 9611234567</p>
+                            </div>
+                        </div>
+
+
+                        <div class="employee-actions">
+                            <button class="employee-edit-btn" id="employeeEditBtn">Editar</button>
+                            <button class="employee-suspend-btn" id="employeeSuspendBtn">Suspender Cuenta</button>
+                        </div>
+                    </div>
+
+
+                    <div class="employee-role-container">
+                        <h3 class="employee-role-label">Rol</h3>
+                        <p class="employee-role-value" id="employeeRoleValue">Administrador (todos los permisos)</p>
+                    </div>
+
+
+                    <div class="employee-sections">
+                        <div class="employee-documents">
+                            <h3 class="section-subtitle">Documentos</h3>
+                            <div class="documents-list">
+                                <div class="document-item">INE.pdf</div>
+                                <div class="document-item">Contrato.pdf</div>
+                            </div>
+                        </div>
+
+
+                        <div class="employee-notes">
+                            <h3 class="section-subtitle">Notas</h3>
+                            <textarea class="notes-textarea" id="employeeNotes" placeholder="Escribe notas aquí..."></textarea>
+                        </div>
+                    </div>
+
+
+                    <button class="back-btn" id="backToEmployees">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        Volver
+                    </button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+
+    <!-- Modal Nuevo Empleado -->
+    <div class="modal-overlay" id="newEmployeeModal" style="display:none;">
+        <div class="modal-content">
+            <h2 class="modal-title">Agregar nuevo Empleado</h2>
+           
+            <div class="modal-body">
+                <div class="modal-left">
+                    <div class="upload-image-container">
+                        <input type="file" id="employeeImageInput" accept="image/*" style="display:none;">
+                        <div class="upload-placeholder" id="uploadPlaceholder">
+                            <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="upload-text">Añadir imagen principal</p>
+                        </div>
+                        <img src="" alt="Preview" class="upload-preview" id="uploadPreview" style="display:none;">
+                    </div>
+                </div>
+
+
+                <div class="modal-right">
+                    <div class="form-field">
+                        <label class="form-label">Nombre Completo:</label>
+                        <input type="text" class="form-input" id="newEmployeeName" placeholder="Ingresa un nombre">
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Email:</label>
+                        <input type="email" class="form-input" id="newEmployeeEmail" placeholder="Ingresa tu correo">
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Telefono:</label>
+                        <input type="tel" class="form-input" id="newEmployeePhone" placeholder="Ingresa tu telefono">
+                    </div>
+
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label class="form-label">Contraseña:</label>
+                            <input type="password" class="form-input" id="newEmployeePassword" placeholder="Ingresa una Contraseña">
+                        </div>
+
+
+                        <div class="form-field">
+                            <label class="form-label">Confirmar Contraseña:</label>
+                            <input type="password" class="form-input" id="newEmployeePasswordConfirm" placeholder="Confirma Tu contraseña">
+                        </div>
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Seleccionar Permisos 🔒</label>
+                        <select class="form-select" id="newEmployeeRole">
+                            <option value="Admin">Admin</option>
+                            <option value="Empleado">Empleado</option>
+                            <option value="Supervisor">Supervisor</option>
+                        </select>
+                    </div>
+
+
+                    <div class="modal-actions">
+                        <button class="modal-cancel-btn" id="modalCancelBtn">
+                            ✕ Cancelar
+                        </button>
+                        <button class="modal-submit-btn" id="modalSubmitBtn">
+                            ✓ Crear y salir
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <button class="modal-close-btn" id="modalCloseBtn">✕</button>
+        </div>
+    </div>
+
+
+    <!-- Modal Editar Empleado -->
+    <div class="modal-overlay" id="editEmployeeModal" style="display:none;">
+        <div class="modal-content">
+            <h2 class="modal-title">Editar Empleado</h2>
+           
+            <div class="modal-body">
+                <div class="modal-left">
+                    <div class="upload-image-container">
+                        <input type="file" id="editEmployeeImageInput" accept="image/*" style="display:none;">
+                        <div class="upload-placeholder" id="editUploadPlaceholder" style="display:none;">
+                            <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="upload-text">Añadir imagen principal</p>
+                        </div>
+                        <img src="" alt="Preview" class="upload-preview" id="editUploadPreview">
+                    </div>
+                </div>
+
+
+                <div class="modal-right">
+                    <div class="form-field">
+                        <label class="form-label">Nombre Completo:</label>
+                        <input type="text" class="form-input" id="editEmployeeName" placeholder="Ingresa un nombre">
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Email:</label>
+                        <input type="email" class="form-input" id="editEmployeeEmail" placeholder="Ingresa tu correo">
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Telefono:</label>
+                        <input type="tel" class="form-input" id="editEmployeePhone" placeholder="Ingresa tu telefono">
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Seleccionar Permisos 🔒</label>
+                        <select class="form-select" id="editEmployeeRole">
+                            <option value="Admin">Admin</option>
+                            <option value="Empleado">Empleado</option>
+                            <option value="Supervisor">Supervisor</option>
+                        </select>
+                    </div>
+
+
+                    <div class="modal-actions">
+                        <button class="modal-cancel-btn" id="editModalCancelBtn">
+                            ✕ Cancelar
+                        </button>
+                        <button class="modal-submit-btn" id="editModalSubmitBtn">
+                            ✓ Guardar cambios
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <button class="modal-close-btn" id="editModalCloseBtn">✕</button>
+        </div>
+    </div>
+
+
+    <!-- Modal Nuevo/Editar Producto -->
+    <div class="modal-overlay" id="productModal" style="display:none;">
+        <div class="modal-content">
+            <h2 class="modal-title" id="productModalTitle">Añadir nuevo producto</h2>
+           
+            <div class="modal-body">
+                <div class="modal-left">
+                    <div class="upload-image-container">
+                        <input type="file" id="productImageInput" accept="image/*" style="display:none;">
+                        <div class="upload-placeholder" id="productUploadPlaceholder">
+                            <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="upload-text">Añadir imagen del producto</p>
+                        </div>
+                        <img src="" alt="Preview" class="upload-preview" id="productUploadPreview" style="display:none;">
+                    </div>
+                </div>
+
+
+                <div class="modal-right">
+                    <div class="form-field">
+                        <label class="form-label">Nombre del Producto:</label>
+                        <input type="text" class="form-input" id="productName" placeholder="Ej: Huipil bordado a mano">
+                    </div>
+
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label class="form-label">Categoría:</label>
+                            <input type="text" class="form-input" id="productCategory" placeholder="Ej: Textiles">
+                        </div>
+
+
+                        <div class="form-field">
+                            <label class="form-label">Piezas/Ex:</label>
+                            <input type="number" class="form-input" id="productStock" placeholder="5">
+                        </div>
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Precio (MXN):</label>
+                        <input type="number" class="form-input" id="productPrice" placeholder="500">
+                    </div>
+
+
+                    <div class="form-field">
+                        <label class="form-label">Descripción:</label>
+                        <textarea class="form-textarea" id="productDescription" placeholder="Descripción del producto..." rows="4"></textarea>
+                    </div>
+
+
+                    <div class="modal-actions">
+                        <button class="modal-cancel-btn" id="productModalCancelBtn">
+                            ✕ Cancelar
+                        </button>
+                        <button class="modal-submit-btn" id="productModalSubmitBtn">
+                            ✓ Guardar producto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <button class="modal-close-btn" id="productModalCloseBtn">✕</button>
+        </div>
+    </div>
+
+    <script src="../../js/config/config.js"></script>
+    <script src="/js/pages/admin.js"></script>
+</body>
+</html>
+
+
+
+
+
